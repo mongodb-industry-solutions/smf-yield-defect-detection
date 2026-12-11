@@ -115,11 +115,12 @@ export default function AgenticChatPanel({ pendingQuery = null, onQueryProcessed
   const [messages, setMessages] = useState([]);
   const [inputValue, setInputValue] = useState('');
   const [isStreaming, setIsStreaming] = useState(false);
+  const [chatError, setChatError] = useState(null);
   const [waferData, setWaferData] = useState(null);
   const [isLoadingHistory, setIsLoadingHistory] = useState(true);
   const messagesEndRef = useRef(null);
 
-  const { sendMessage, error } = useChatStream({
+  const { sendMessage } = useChatStream({
     sessionId,  // Pass session ID to hook
     onToken: (token) => {
       setMessages(prev => {
@@ -163,6 +164,7 @@ export default function AgenticChatPanel({ pendingQuery = null, onQueryProcessed
     onError: (err) => {
       setIsStreaming(false);
       console.error('Chat error:', err);
+      setChatError(err || 'Something went wrong while contacting the AI agent.');
     }
   });
 
@@ -281,6 +283,7 @@ export default function AgenticChatPanel({ pendingQuery = null, onQueryProcessed
       setMessages([]);
       setWaferData(null);
       setInputValue('');
+      setChatError(null);
       
       console.log('✅ Conversation cleared, new session:', newId);
     } catch (error) {
@@ -301,6 +304,7 @@ export default function AgenticChatPanel({ pendingQuery = null, onQueryProcessed
     setInputValue('');
     setMessages(prev => [...prev, { role: 'user', content: userMessage }]);
     setIsStreaming(true);
+    setChatError(null);
 
     try {
       console.log('📡 Calling sendMessage...');
@@ -410,10 +414,10 @@ export default function AgenticChatPanel({ pendingQuery = null, onQueryProcessed
           </div>
         )}
 
-        {error && (
+        {chatError && (
           <div className={styles.errorMessage}>
             <Icon glyph="Warning" size="small" />
-            <Body>{error}</Body>
+            <Body>{chatError}</Body>
           </div>
         )}
 
